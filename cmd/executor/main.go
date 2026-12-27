@@ -19,6 +19,8 @@ func main() {
 	outputFile := flag.String("output", "data/synthetic/batch-01-actions.json", "Output action results JSON file")
 	auditFile := flag.String("audit-log", "data/audit.jsonl", "Path to audit log")
 	stateFile := flag.String("state-file", "data/state-snapshot.json", "Path to state store snapshot")
+	seed := flag.Int64("seed", 42, "Random seed for simulated outcomes")
+	truthFile := flag.String("ground-truth", "", "Synthetic batches only: ground truth used by the simulator so unrecoverable payments never settle")
 	flag.Parse()
 
 	decisionsData, err := os.ReadFile(*inputFile)
@@ -60,7 +62,26 @@ func main() {
 	}
 	defer stateStore.Close()
 
-	executor := execute.NewProbabilisticExecutor(200, 42) // 200 RPS, deterministic seed for reproducible batch
+	executor := execute.NewProbabilisticExecutor(200, *seed) // 200 RPS, deterministic seed for reproducible batch
+	if *truthFile != "" {
+		data, err := os.ReadFile(*truthFile)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error reading ground truth: %v\n", err)
+			os.Exit(1)
+		}
+		var truths []events.GroundTruth
+		if err := json.Unmarshal(data, &truths); err != nil {
+			fmt.Fprintf(os.Stderr, "Error parsing ground truth: %v\n", err)
+			os.Exit(1)
+		}
+		executor.Unrecoverable = make(map[string]bool)
+		for _, t := range truths {
+			if !t.WasRecoverable {
+				executor.Unrecoverable[t.TransactionID] = true
+			}
+		}
+	}
+
 	ctx := context.Background()
 
 	var results []events.ActionResult

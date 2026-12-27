@@ -1,4 +1,4 @@
-.PHONY: all build test demo-data run batch clean
+.PHONY: all build test demo-data run batch compare dev clean
 
 BIN_DIR := bin
 SERVICES := datagen ingest classifier decision executor batch-eval
@@ -13,7 +13,7 @@ build:
 	done
 
 test:
-	go test -v ./internal/...
+	go test ./...
 
 demo-data:
 	@go run ./cmd/datagen --count=50 --out-events=data/synthetic/batch-01.json --out-ground-truth=data/ground-truth/batch-01.json
@@ -23,6 +23,12 @@ run:
 
 batch:
 	@./scripts/run-batch.sh
+
+compare:
+	@python3 scripts/multi_run.py
+
+dev:
+	@python3 scripts/dev.py
 
 clean:
 	rm -rf $(BIN_DIR)

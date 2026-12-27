@@ -25,3 +25,9 @@ audit.db-journal
 .vscode/
 .idea/
 *.swp
+
+# Generated at runtime
+data/state-snapshot.json
+data/queue.json
+data/multi-run.json
+__pycache__/

@@ -18,6 +18,7 @@ func main() {
 	outputFile := flag.String("output", "data/synthetic/batch-01-normalized.json", "Output normalized events JSON file")
 	auditFile := flag.String("audit-log", "data/audit.jsonl", "Path to audit log")
 	stateFile := flag.String("state-file", "data/state-snapshot.json", "Path to state store snapshot")
+	simulateTraffic := flag.Bool("simulate-traffic", false, "Synthetic batches only: record successful payments alongside each failure, based on merchant_health metadata")
 	flag.Parse()
 
 	rawBytes, err := os.ReadFile(*inputFile)
@@ -61,6 +62,19 @@ func main() {
 			SchemaVersion:   "1.0",
 		}
 		normalizedEvents = append(normalizedEvents, norm)
+
+		// The batch only contains failures, so without successful payments every
+		// merchant would look 100% failed and trip the circuit breaker.
+		if *simulateTraffic && !isDupe {
+			successes := 16 // healthy: ~6% failure rate
+			if raw.Metadata["merchant_health"] == "degraded" {
+				successes = 1 // degraded: 50% failure rate
+			}
+			for k := successes; k > 0; k-- {
+				ts := raw.Timestamp.Add(-time.Duration(k) * 25 * time.Second)
+				_ = stateStore.RecordMerchantEvent(ctx, raw.MerchantID, false, raw.Amount, ts)
+			}
+		}
 
 		// Record in state store for merchant rolling window & attempt tracking
 		_, _ = stateStore.RecordTransactionEvent(ctx, raw)
