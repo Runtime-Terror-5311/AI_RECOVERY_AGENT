@@ -42,7 +42,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 with open(REPORT_PATH) as f:
                     report = json.load(f)
 
+            multi_run = None
+            multi_run_path = os.path.join(DATA_DIR, "multi-run.json")
+            if os.path.exists(multi_run_path):
+                with open(multi_run_path) as f:
+                    multi_run = json.load(f)
+
+            queue = None
+            queue_path = os.path.join(DATA_DIR, "queue.json")
+            if os.path.exists(queue_path):
+                with open(queue_path) as f:
+                    queue = json.load(f)
+
             audit_rows = []
+            live = []
             if os.path.exists(AUDIT_PATH):
                 tx_stages = {}
                 with open(AUDIT_PATH) as f:
@@ -54,6 +67,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             tx_id = entry.get("transaction_id")
                             stage = entry.get("stage")
                             payload = entry.get("payload", {})
+
+                            if entry.get("correlation_id") == "webhook":
+                                if stage == "ingest":
+                                    live.append({
+                                        "transaction_id": tx_id,
+                                        "merchant_id": entry.get("merchant_id"),
+                                        "amount": payload.get("amount"),
+                                        "event_type": payload.get("event_type"),
+                                        "received_at": entry.get("timestamp"),
+                                        "root_cause": None,
+                                        "confidence": 0.0,
+                                        "decision_type": "AUTOMATED",
+                                        "action": "no_action",
+                                        "outcome": "pending",
+                                        "net_recovered": 0.0
+                                    })
+                                    continue
+                                # Later stages update the newest event with this ID.
+                                row = next((r for r in reversed(live) if r["transaction_id"] == tx_id), None)
+                                if row is None:
+                                    continue
+                                if stage == "classify":
+                                    row["root_cause"] = payload.get("root_cause")
+                                    row["confidence"] = payload.get("confidence")
+                                elif stage == "decide":
+                                    if row["decision_type"] == "CIRCUIT_HALTED":
+                                        row["queued"] = True
+                                    row["action"] = payload.get("action")
+                                    row["decision_type"] = payload.get("decision_type", "AUTOMATED")
+                                elif stage == "execute":
+                                    row["outcome"] = payload.get("action_result")
+                                    row["net_recovered"] = payload.get("net_recovered", 0.0)
+                                continue
                             if tx_id not in tx_stages:
                                 tx_stages[tx_id] = {
                                     "transaction_id": tx_id,
@@ -69,6 +115,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 tx_stages[tx_id]["root_cause"] = payload.get("root_cause")
                                 tx_stages[tx_id]["confidence"] = payload.get("confidence")
                             elif stage == "decide":
+                                if tx_stages[tx_id]["decision_type"] == "CIRCUIT_HALTED":
+                                    tx_stages[tx_id]["queued"] = True
                                 tx_stages[tx_id]["action"] = payload.get("action")
                                 tx_stages[tx_id]["decision_type"] = payload.get("decision_type", "AUTOMATED")
                             elif stage == "execute":
@@ -81,7 +129,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(json.dumps({"report": report, "audit": audit_rows}).encode())
+            self.wfile.write(json.dumps({"report": report, "audit": audit_rows, "live": live[::-1][:20], "multi_run": multi_run, "queue": queue}).encode())
             return
 
         self.send_error(404, "Not Found")
@@ -89,8 +137,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urlparse(self.path)
         if parsed.path == "/api/run-batch":
-            verify_script = os.path.join(ROOT_DIR, "scripts", "verify_pipeline.py")
-            subprocess.run([sys.executable, verify_script], check=True)
+            subprocess.run(["bash", os.path.join(ROOT_DIR, "scripts", "run-batch.sh")], cwd=ROOT_DIR, check=True)
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()

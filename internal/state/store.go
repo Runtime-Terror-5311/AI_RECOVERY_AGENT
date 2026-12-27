@@ -12,25 +12,25 @@ import (
 
 // TransactionHistory tracks an individual transaction across multiple attempts and stages.
 type TransactionHistory struct {
-	TransactionID      string    `json:"transaction_id"`
-	MerchantID         string    `json:"merchant_id"`
-	CustomerID         string    `json:"customer_id"`
-	AttemptCount       int       `json:"attempt_count"`
-	FirstFailedAt      time.Time `json:"first_failed_at"`
-	LastAttemptAt      time.Time `json:"last_attempt_at"`
-	CurrentStatus      string    `json:"current_status"` // failed, recovered, escalated, halted
-	PriorActions       []string  `json:"prior_actions"`
-	CumulativeCost     float64   `json:"cumulative_cost"`
-	TotalRecovered     float64   `json:"total_recovered"`
-	LastRootCause      string    `json:"last_root_cause"`
+	TransactionID      string                      `json:"transaction_id"`
+	MerchantID         string                      `json:"merchant_id"`
+	CustomerID         string                      `json:"customer_id"`
+	AttemptCount       int                         `json:"attempt_count"`
+	FirstFailedAt      time.Time                   `json:"first_failed_at"`
+	LastAttemptAt      time.Time                   `json:"last_attempt_at"`
+	CurrentStatus      string                      `json:"current_status"` // failed, recovered, escalated, halted
+	PriorActions       []string                    `json:"prior_actions"`
+	CumulativeCost     float64                     `json:"cumulative_cost"`
+	TotalRecovered     float64                     `json:"total_recovered"`
+	LastRootCause      string                      `json:"last_root_cause"`
 	LastClassification events.ClassificationRecord `json:"last_classification"`
 }
 
 // MerchantEvent records a timestamped failure/success for rolling-window calculations.
 type MerchantEvent struct {
-	Timestamp  time.Time `json:"timestamp"`
-	IsFailure  bool      `json:"is_failure"`
-	Amount     float64   `json:"amount"`
+	Timestamp time.Time `json:"timestamp"`
+	IsFailure bool      `json:"is_failure"`
+	Amount    float64   `json:"amount"`
 }
 
 // StateStore defines methods to track transaction history and merchant rolling windows.

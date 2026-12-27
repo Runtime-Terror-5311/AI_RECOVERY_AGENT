@@ -1,0 +1,55 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+      - name: Vet
+        run: go vet ./...
+      - name: Test (unit, webhook and full batch run)
+        run: go test -race ./...
+      - name: Check Python scripts
+        run: python3 -m py_compile cmd/dashboard/server.py scripts/dev.py scripts/multi_run.py
+
+  # Delivery: a version tag such as v1.0.0 publishes a release with Linux binaries.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build package
+        run: |
+          mkdir -p package/bin package/cmd/dashboard package/data
+          for service in datagen ingest classifier decision executor drain batch-eval webhook-server; do
+            CGO_ENABLED=0 go build -trimpath -o "package/bin/$service" "./cmd/$service"
+          done
+          cp cmd/dashboard/server.py package/cmd/dashboard/
+          cp -R dashboard package/
+          tar -czf revenue-recovery-agent-linux-amd64.tar.gz -C package .
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" revenue-recovery-agent-linux-amd64.tar.gz --generate-notes

@@ -24,11 +24,11 @@ type MetricsReport struct {
 	PolicyBenchmarks []events.PolicyBenchmarkResult `json:"policy_benchmarks"`
 
 	// Classification & ML
-	MacroF1                float64                 `json:"macro_f1"`
-	AbstentionRate         float64                 `json:"abstention_rate"`
-	AbstainedCount         int                     `json:"abstained_count"`
-	SelectiveAccuracy      float64                 `json:"selective_accuracy"`
-	ClassificationByBucket map[string]BucketMetric `json:"classification_by_bucket"`
+	MacroF1                float64                   `json:"macro_f1"`
+	AbstentionRate         float64                   `json:"abstention_rate"`
+	AbstainedCount         int                       `json:"abstained_count"`
+	SelectiveAccuracy      float64                   `json:"selective_accuracy"`
+	ClassificationByBucket map[string]BucketMetric   `json:"classification_by_bucket"`
 	ConfusionMatrix        map[string]map[string]int `json:"confusion_matrix"`
 
 	// Decision & Safety
@@ -163,7 +163,7 @@ func (e *Evaluator) Compute(
 	report.TotalActionCosts = totalActionCost
 	report.FalseRetryCount = falseRetries
 	report.FalseRetryCost = float64(falseRetries) * e.CostPerRetry
-	report.NetRecoveredINR = grossRecovered - totalActionCost - report.FalseRetryCost
+	report.NetRecoveredINR = grossRecovered - totalActionCost
 	report.AbstainedCount = abstainedCount
 	if len(groundTruth) > 0 {
 		report.AbstentionRate = (float64(abstainedCount) / float64(len(groundTruth))) * 100
@@ -258,7 +258,7 @@ func (e *Evaluator) Compute(
 	}
 
 	naiveFalseRetryCost := float64(naiveFalseRetries) * e.CostPerRetry
-	naiveNet := naiveGross - naiveCost - naiveFalseRetryCost
+	naiveNet := naiveGross - naiveCost
 	naiveRate := 0.0
 	if totalRiskAmount > 0 {
 		naiveRate = (naiveGross / totalRiskAmount) * 100

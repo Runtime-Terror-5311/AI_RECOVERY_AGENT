@@ -26,9 +26,13 @@ func main() {
 	noiseRate := flag.Float64("noise-rate", 0.15, "Fraction of records with ambiguous/noisy signals (0.0 to 1.0)")
 	outEvents := flag.String("out-events", "data/synthetic/batch-01.json", "Output file for raw events")
 	outGroundTruth := flag.String("out-ground-truth", "data/ground-truth/batch-01.json", "Output file for ground truth")
+	seed := flag.Int64("seed", 0, "Random seed for a repeatable batch (0 = random)")
 	flag.Parse()
 
-	r := rand.New(rand.NewSource(time.Now().UnixNano()))
+	if *seed == 0 {
+		*seed = time.Now().UnixNano()
+	}
+	r := rand.New(rand.NewSource(*seed))
 
 	profiles := []causeProfile{
 		{

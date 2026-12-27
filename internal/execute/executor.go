@@ -21,6 +21,12 @@ type ProbabilisticExecutor struct {
 	lastExecuted time.Time
 	rng          *rand.Rand
 	costTable    map[string]float64
+	// Unrecoverable lists transactions that can never settle. Only the simulated
+	// environment reads it; the decision engine never sees it.
+	Unrecoverable map[string]bool
+	// SuccessFactor scales success odds, e.g. for payments retried after a long wait.
+	// Zero means no change.
+	SuccessFactor float64
 }
 
 // NewProbabilisticExecutor instantiates an action executor.
@@ -122,6 +128,16 @@ func (e *ProbabilisticExecutor) Execute(ctx context.Context, decision events.Dec
 		settlementProb = 0.00
 
 	default:
+		settlementProb = 0.00
+	}
+
+	if e.SuccessFactor > 0 {
+		settlementProb *= e.SuccessFactor
+	}
+
+	// Fraud blocks and failed authentication never settle by themselves or by review.
+	if decision.RootCause == events.RootCauseRiskBlock || decision.RootCause == events.RootCauseInvalidCredentials ||
+		e.Unrecoverable[decision.TransactionID] {
 		settlementProb = 0.00
 	}
 
