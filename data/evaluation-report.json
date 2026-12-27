@@ -1,268 +1,268 @@
 {
-  "generated_at": "2026-09-05T15:17:16.909504+00:00",
-  "benchmark_sha256": "b48c8bdafffd",
-  "summary": {
-    "total_transactions": 150,
-    "recoverable_transactions": 71,
-    "total_amount_at_risk": 290000.0,
-    "gross_amount_recovered": 197300.0,
-    "gross_recovery_rate": 68.03448275862068,
-    "net_recovered_inr": 196043.5,
-    "total_action_costs": 1256.5,
-    "false_retry_count": 0,
-    "macro_f1": 0.9801098143300212,
-    "selective_accuracy": 98.63013698630137,
-    "abstained_count": 4,
-    "compliance_vetoes": 32,
-    "circuit_breaker_trips": 44,
-    "net_lift_over_naive": 23188.5,
-    "net_lift_over_rule": 3519.5
+  "bucket_metrics": {
+    "expired_card": {
+      "f1": 1,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "tp": 10
+    },
+    "gateway_timeout": {
+      "f1": 0.8,
+      "fn": 5,
+      "fp": 0,
+      "precision": 1,
+      "recall": 0.6666666666666666,
+      "tp": 10
+    },
+    "insufficient_funds": {
+      "f1": 1,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1,
+      "recall": 1,
+      "tp": 16
+    },
+    "invalid_credentials": {
+      "f1": 0.8108108108108107,
+      "fn": 2,
+      "fp": 5,
+      "precision": 0.75,
+      "recall": 0.8823529411764706,
+      "tp": 15
+    },
+    "issuer_decline": {
+      "f1": 0.9032258064516129,
+      "fn": 1,
+      "fp": 2,
+      "precision": 0.875,
+      "recall": 0.9333333333333333,
+      "tp": 14
+    },
+    "network_error": {
+      "f1": 0.896551724137931,
+      "fn": 3,
+      "fp": 0,
+      "precision": 1,
+      "recall": 0.8125,
+      "tp": 13
+    },
+    "risk_block": {
+      "f1": 0.9,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1,
+      "recall": 0.8181818181818182,
+      "tp": 9
+    },
+    "unknown": {
+      "f1": 0,
+      "fn": 0,
+      "fp": 6,
+      "precision": 0,
+      "recall": 0,
+      "tp": 0
+    }
+  },
+  "confusion_matrix": {
+    "expired_card": {
+      "expired_card": 10,
+      "gateway_timeout": 0,
+      "insufficient_funds": 0,
+      "invalid_credentials": 0,
+      "issuer_decline": 0,
+      "network_error": 0,
+      "risk_block": 0,
+      "unknown": 0
+    },
+    "gateway_timeout": {
+      "expired_card": 0,
+      "gateway_timeout": 10,
+      "insufficient_funds": 0,
+      "invalid_credentials": 2,
+      "issuer_decline": 2,
+      "network_error": 0,
+      "risk_block": 0,
+      "unknown": 1
+    },
+    "insufficient_funds": {
+      "expired_card": 0,
+      "gateway_timeout": 0,
+      "insufficient_funds": 16,
+      "invalid_credentials": 0,
+      "issuer_decline": 0,
+      "network_error": 0,
+      "risk_block": 0,
+      "unknown": 0
+    },
+    "invalid_credentials": {
+      "expired_card": 0,
+      "gateway_timeout": 0,
+      "insufficient_funds": 0,
+      "invalid_credentials": 15,
+      "issuer_decline": 0,
+      "network_error": 0,
+      "risk_block": 0,
+      "unknown": 2
+    },
+    "issuer_decline": {
+      "expired_card": 0,
+      "gateway_timeout": 0,
+      "insufficient_funds": 0,
+      "invalid_credentials": 0,
+      "issuer_decline": 14,
+      "network_error": 0,
+      "risk_block": 0,
+      "unknown": 1
+    },
+    "network_error": {
+      "expired_card": 0,
+      "gateway_timeout": 0,
+      "insufficient_funds": 0,
+      "invalid_credentials": 3,
+      "issuer_decline": 0,
+      "network_error": 13,
+      "risk_block": 0,
+      "unknown": 0
+    },
+    "risk_block": {
+      "expired_card": 0,
+      "gateway_timeout": 0,
+      "insufficient_funds": 0,
+      "invalid_credentials": 0,
+      "issuer_decline": 0,
+      "network_error": 0,
+      "risk_block": 9,
+      "unknown": 2
+    },
+    "unknown": {
+      "expired_card": 0,
+      "gateway_timeout": 0,
+      "insufficient_funds": 0,
+      "invalid_credentials": 0,
+      "issuer_decline": 0,
+      "network_error": 0,
+      "risk_block": 0,
+      "unknown": 0
+    }
   },
   "policy_benchmarks": [
     {
-      "policy_name": "Policy A: Control (No Action)",
-      "description": "Zero automated interventions (passive control)",
-      "gross_recovered": 0.0,
-      "action_cost": 0.0,
-      "false_retries": 0,
-      "false_retry_cost": 0.0,
-      "net_recovered": 0.0,
+      "action_cost": 0,
       "compliance_vetoes": 0,
-      "recovery_rate": 0.0
-    },
-    {
-      "policy_name": "Policy B: Naive Blind Retries",
-      "description": "Retries all failures 2x blindly without diagnosis or safety checks",
-      "gross_recovered": 174000.0,
-      "action_cost": 750.0,
-      "false_retries": 158,
-      "false_retry_cost": 395.0,
-      "net_recovered": 172855.0,
-      "compliance_vetoes": 0,
-      "recovery_rate": 60.0
-    },
-    {
-      "policy_name": "Policy C: Deterministic Rule Policy",
-      "description": "Static cause-to-action routing without dynamic ENV delay optimization",
-      "gross_recovered": 193700.0,
-      "action_cost": 1173.5,
-      "false_retries": 1,
-      "false_retry_cost": 2.5,
-      "net_recovered": 192524.0,
-      "compliance_vetoes": 32,
-      "recovery_rate": 66.79310344827586
-    },
-    {
-      "policy_name": "Policy D: AI Constrained ENV Agent",
-      "description": "Model A Diagnosis + Model B Recoverability + ENV Optimization + Deterministic Safety Policy",
-      "gross_recovered": 197300.0,
-      "action_cost": 1256.5,
+      "description": "Zero automated interventions (passive baseline)",
       "false_retries": 0,
-      "false_retry_cost": 0.0,
-      "net_recovered": 196043.5,
-      "compliance_vetoes": 32,
-      "recovery_rate": 68.03448275862068
+      "gross_recovered": 0,
+      "net_recovered": 0,
+      "policy_name": "Control (No Action)"
+    },
+    {
+      "action_cost": 500,
+      "compliance_vetoes": 0,
+      "description": "Blindly retries all errors twice without ML diagnosis or safety veto",
+      "false_retries": 76,
+      "gross_recovered": 163150,
+      "net_recovered": 162650,
+      "policy_name": "Naive Blind Retries"
+    },
+    {
+      "action_cost": 1022.5,
+      "compliance_vetoes": 19,
+      "description": "ML diagnosis + Expected Net Value optimization + Deterministic safety policy",
+      "false_retries": 0,
+      "gross_recovered": 165600,
+      "net_recovered": 164577.5,
+      "policy_name": "AI Constrained ENV Agent"
     }
   ],
   "slices": {
     "by_merchant_health": {
-      "Healthy Merchant": {
-        "total_tx": 106,
-        "risk_amount": 425800.0,
-        "net_recovered": 196043.5
+      "degraded": {
+        "total_tx": 29,
+        "risk_amount": 62300,
+        "net_recovered": 35562
       },
-      "Degraded Merchant (>40% Failures)": {
-        "total_tx": 44,
-        "risk_amount": 195200.0,
-        "net_recovered": 0.0
+      "healthy": {
+        "total_tx": 71,
+        "risk_amount": 188700,
+        "net_recovered": 129015.5
       }
     },
     "by_payment_method": {
-      "UPI": {
+      "card": {
+        "total_tx": 30,
+        "risk_amount": 83700,
+        "net_recovered": 51352.5
+      },
+      "emandate": {
+        "total_tx": 18,
+        "risk_amount": 51200,
+        "net_recovered": 36362.5
+      },
+      "netbanking": {
+        "total_tx": 11,
+        "risk_amount": 35000,
+        "net_recovered": 15015
+      },
+      "upi": {
         "total_tx": 41,
-        "risk_amount": 157000.0,
-        "net_recovered": 37000.0
-      },
-      "NETBANKING": {
-        "total_tx": 21,
-        "risk_amount": 95800.0,
-        "net_recovered": 24785.0
-      },
-      "EMANDATE": {
-        "total_tx": 25,
-        "risk_amount": 95500.0,
-        "net_recovered": 42372.0
-      },
-      "CARD": {
-        "total_tx": 63,
-        "risk_amount": 272700.0,
-        "net_recovered": 91886.5
+        "risk_amount": 81100,
+        "net_recovered": 61847.5
       }
     },
-    "by_amount_bucket": {
-      "Low (<\u20b92,000)": {
-        "total_tx": 32,
-        "risk_amount": 35900.0,
-        "net_recovered": 17714.0
+    "by_root_cause": {
+      "expired_card": {
+        "total_tx": 10,
+        "risk_amount": 0,
+        "net_recovered": -10
       },
-      "High (>\u20b95,000)": {
-        "total_tx": 58,
-        "risk_amount": 372200.0,
-        "net_recovered": 115973.5
+      "gateway_timeout": {
+        "total_tx": 15,
+        "risk_amount": 66400,
+        "net_recovered": 38695
       },
-      "Mid (\u20b92,000-\u20b95,000)": {
-        "total_tx": 60,
-        "risk_amount": 212900.0,
-        "net_recovered": 62356.0
+      "insufficient_funds": {
+        "total_tx": 16,
+        "risk_amount": 62300,
+        "net_recovered": 56060
+      },
+      "invalid_credentials": {
+        "total_tx": 17,
+        "risk_amount": 0,
+        "net_recovered": -425
+      },
+      "issuer_decline": {
+        "total_tx": 15,
+        "risk_amount": 69200,
+        "net_recovered": 51040
+      },
+      "network_error": {
+        "total_tx": 16,
+        "risk_amount": 53100,
+        "net_recovered": 19492.5
+      },
+      "risk_block": {
+        "total_tx": 11,
+        "risk_amount": 0,
+        "net_recovered": -275
       }
     }
   },
-  "bucket_metrics": {
-    "gateway_timeout": {
-      "precision": 0.9375,
-      "recall": 1.0,
-      "f1": 0.967741935483871,
-      "tp": 15,
-      "fp": 1,
-      "fn": 0
-    },
-    "network_error": {
-      "precision": 1.0,
-      "recall": 0.9583333333333334,
-      "f1": 0.9787234042553191,
-      "tp": 23,
-      "fp": 0,
-      "fn": 1
-    },
-    "issuer_decline": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "tp": 17,
-      "fp": 0,
-      "fn": 0
-    },
-    "insufficient_funds": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "tp": 15,
-      "fp": 0,
-      "fn": 0
-    },
-    "expired_card": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "tp": 21,
-      "fp": 0,
-      "fn": 0
-    },
-    "risk_block": {
-      "precision": 0.9523809523809523,
-      "recall": 1.0,
-      "f1": 0.975609756097561,
-      "tp": 20,
-      "fp": 1,
-      "fn": 0
-    },
-    "invalid_credentials": {
-      "precision": 0.9444444444444444,
-      "recall": 0.9444444444444444,
-      "f1": 0.9444444444444444,
-      "tp": 17,
-      "fp": 1,
-      "fn": 1
-    },
-    "unknown": {
-      "precision": 1.0,
-      "recall": 0.95,
-      "f1": 0.9743589743589743,
-      "tp": 19,
-      "fp": 0,
-      "fn": 1
-    }
-  },
-  "confusion_matrix": {
-    "gateway_timeout": {
-      "gateway_timeout": 15,
-      "network_error": 0,
-      "issuer_decline": 0,
-      "insufficient_funds": 0,
-      "expired_card": 0,
-      "risk_block": 0,
-      "invalid_credentials": 0,
-      "unknown": 0
-    },
-    "network_error": {
-      "gateway_timeout": 0,
-      "network_error": 23,
-      "issuer_decline": 0,
-      "insufficient_funds": 0,
-      "expired_card": 0,
-      "risk_block": 0,
-      "invalid_credentials": 1,
-      "unknown": 0
-    },
-    "issuer_decline": {
-      "gateway_timeout": 0,
-      "network_error": 0,
-      "issuer_decline": 17,
-      "insufficient_funds": 0,
-      "expired_card": 0,
-      "risk_block": 0,
-      "invalid_credentials": 0,
-      "unknown": 0
-    },
-    "insufficient_funds": {
-      "gateway_timeout": 0,
-      "network_error": 0,
-      "issuer_decline": 0,
-      "insufficient_funds": 15,
-      "expired_card": 0,
-      "risk_block": 0,
-      "invalid_credentials": 0,
-      "unknown": 0
-    },
-    "expired_card": {
-      "gateway_timeout": 0,
-      "network_error": 0,
-      "issuer_decline": 0,
-      "insufficient_funds": 0,
-      "expired_card": 21,
-      "risk_block": 0,
-      "invalid_credentials": 0,
-      "unknown": 0
-    },
-    "risk_block": {
-      "gateway_timeout": 0,
-      "network_error": 0,
-      "issuer_decline": 0,
-      "insufficient_funds": 0,
-      "expired_card": 0,
-      "risk_block": 20,
-      "invalid_credentials": 0,
-      "unknown": 0
-    },
-    "invalid_credentials": {
-      "gateway_timeout": 0,
-      "network_error": 0,
-      "issuer_decline": 0,
-      "insufficient_funds": 0,
-      "expired_card": 0,
-      "risk_block": 1,
-      "invalid_credentials": 17,
-      "unknown": 0
-    },
-    "unknown": {
-      "gateway_timeout": 1,
-      "network_error": 0,
-      "issuer_decline": 0,
-      "insufficient_funds": 0,
-      "expired_card": 0,
-      "risk_block": 0,
-      "invalid_credentials": 0,
-      "unknown": 19
-    }
+  "summary": {
+    "abstained_count": 6,
+    "circuit_breaker_trips": 29,
+    "compliance_vetoes": 19,
+    "false_retry_count": 0,
+    "gross_amount_recovered": 165600,
+    "gross_recovery_rate": 65.97609561752988,
+    "macro_f1": 0.9015126202000506,
+    "net_lift_over_naive": 1927.5,
+    "net_recovered_inr": 164577.5,
+    "recoverable_transactions": 62,
+    "selective_accuracy": 92.5531914893617,
+    "total_action_costs": 1022.5,
+    "total_amount_at_risk": 251000,
+    "total_transactions": 100
   }
 }
